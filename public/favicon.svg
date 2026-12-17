@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4e9f70"/>
+      <stop offset="1" stop-color="#174f44"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="23" y1="17" x2="43" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e8f7b8"/>
+      <stop offset="1" stop-color="#8acb67"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#bg)"/>
+  <path d="M49 13C35.8 14.1 23.5 20.2 20.7 31.1c-2.2 8.6 6 14.1 13.7 10.4 11.6-5.8 14.4-17.1 14.6-28.5Z" fill="url(#leaf)"/>
+  <path d="M18 53c5-10 13-16.8 23-21" fill="none" stroke="#f8f4dc" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>
+</svg>

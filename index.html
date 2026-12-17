@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#173f3a" />
+    <meta name="description" content="EcoChain is a living island ecosystem sandbox. Plant, nurture, hunt, and witness nature unfold." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>EcoChain · Living Island</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+  </head>
+  <body>
+    <div class="boot-screen" id="boot-screen">
+      <div class="boot-card">
+        <div class="boot-logo">
+          <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">
+            <path d="M20.5 3.5C13 3.9 5.8 7.2 4.4 13.2c-1.1 4.8 3.6 7.8 7.5 5.8 6.6-3.3 8.1-9.5 8.6-15.5Z" fill="currentColor"/>
+            <path d="M5 20c2.7-5.4 7-8.8 12-11" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>
+          </svg>
+        </div>
+        <div class="boot-title">EcoChain</div>
+        <div class="boot-subtitle">Living Island</div>
+        <div class="boot-progress"></div>
+        <div class="boot-caption">Waking the island…</div>
+      </div>
+    </div>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Interactive island ecosystem. Drag to pan, pinch or scroll to zoom."></canvas>
+
+      <header class="topbar glass-panel" id="topbar">
+        <div class="brand" aria-label="EcoChain">
+          <span class="brand-mark" id="brand-mark"></span>
+          <span class="brand-copy">
+            <strong>EcoChain</strong>
+            <small>Living Island</small>
+          </span>
+        </div>
+
+        <div class="time-cluster" aria-live="polite">
+          <div class="time-copy">
+            <span class="date-line" id="date-label">Spring · Bloom 1</span>
+            <span class="day-line"><span class="year-label" id="year-label">Year 1</span><span class="dot-sep"></span><span id="clock-label">07:00</span><span class="daynight" id="daynight-label">Daylight</span></span>
+          </div>
+          <div class="sun-track" aria-hidden="true">
+            <span class="sun-track-line"></span>
+            <span class="sun-orb" id="sun-orb"></span>
+          </div>
+        </div>
+
+        <div class="speed-cluster" aria-label="Simulation speed">
+          <button class="icon-btn play-btn" id="play-btn" type="button" aria-label="Pause simulation" title="Pause">
+            <span id="play-icon"></span>
+          </button>
+          <div class="speed-segment" id="speed-segment" role="group" aria-label="Speed multiplier">
+            <button type="button" data-speed="1" class="speed-btn active">1×</button>
+            <button type="button" data-speed="2" class="speed-btn">2×</button>
+            <button type="button" data-speed="4" class="speed-btn">4×</button>
+            <button type="button" data-speed="8" class="speed-btn">8×</button>
+          </div>
+          <button class="speed-cycle" id="speed-cycle" type="button" aria-label="Change simulation speed" title="Change speed">
+            <span id="speed-cycle-label">1×</span>
+          </button>
+        </div>
+
+        <div class="top-actions">
+          <button class="weather-chip" id="weather-chip" type="button" aria-label="Current weather" title="Change weather">
+            <span id="weather-chip-icon"></span>
+            <span id="weather-chip-label">Clear</span>
+          </button>
+          <button class="icon-btn" id="stats-toggle" type="button" aria-label="Toggle ecosystem panel" title="Ecosystem">
+            <span data-icon="stats"></span>
+            <span class="notif-dot" id="stats-notif" hidden></span>
+          </button>
+          <button class="icon-btn" id="menu-btn" type="button" aria-label="Open menu" title="Menu">
+            <span data-icon="menu"></span>
+          </button>
+        </div>
+      </header>
+
+      <aside class="tool-dock glass-panel" id="tool-dock" aria-label="Island tools">
+        <div class="dock-head">
+          <span class="dock-title">Species</span>
+          <span class="dock-count">14</span>
+        </div>
+        <div class="tool-scroll" id="tool-scroll">
+          <div class="tool-groups" id="life-tools"></div>
+        </div>
+        <span class="dock-divider" aria-hidden="true"></span>
+        <div class="tool-group utility-group" id="utility-tools" role="group" aria-label="Utility tools"></div>
+        <div class="cull-control" id="cull-control" hidden>
+          <div class="cull-head">
+            <span data-icon="cull"></span>
+            <span>Radius</span>
+            <strong id="cull-radius-value">120</strong>
+          </div>
+          <input class="cull-slider" id="cull-radius" type="range" min="60" max="220" step="10" value="120" aria-label="Cull radius" />
+          <div class="cull-steps">
+            <button class="cull-step" id="cull-radius-down" type="button" aria-label="Shrink cull radius">
+              <span data-icon="minus"></span>
+            </button>
+            <button class="cull-step" id="cull-radius-up" type="button" aria-label="Grow cull radius">
+              <span data-icon="plus"></span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="left-bottom" id="left-bottom">
+        <div class="minimap-card glass-panel" id="minimap-card">
+          <div class="minimap-heading">
+            <span>Island map</span>
+            <span class="live-dot">live</span>
+          </div>
+          <canvas id="minimap-canvas" width="196" height="132" aria-label="Island minimap"></canvas>
+        </div>
+        <div class="camera-pad glass-panel" aria-label="Camera controls">
+          <button class="icon-btn small" id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">
+            <span data-icon="minus"></span>
+          </button>
+          <button class="icon-btn small camera-center" id="camera-fit" type="button" aria-label="Fit island to view" title="Fit island">
+            <span data-icon="focus"></span>
+          </button>
+          <button class="icon-btn small" id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">
+            <span data-icon="plus"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="world-dock glass-panel" id="world-dock">
+        <span class="dock-title">Weather</span>
+        <div class="weather-options" id="weather-options" role="group" aria-label="Weather"></div>
+        <span class="dock-divider" aria-hidden="true"></span>
+        <button class="disaster-btn" id="disaster-btn" type="button" aria-haspopup="dialog">
+          <span data-icon="flame"></span>
+          <span>Disasters</span>
+        </button>
+      </div>
+
+      <aside class="stats-panel glass-panel" id="stats-panel" aria-label="Ecosystem statistics" aria-hidden="true">
+        <div class="panel-handle" aria-hidden="true"></div>
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Living world</span>
+            <h2>Ecosystem</h2>
+          </div>
+          <div class="panel-head-actions">
+            <span class="status-badge" id="panel-weather-badge">Clear skies</span>
+            <button class="icon-btn small" id="stats-close" type="button" aria-label="Close ecosystem panel">
+              <span data-icon="close"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-tools">
+          <button class="panel-tool" id="panel-trails" type="button" aria-pressed="false">
+            <span data-icon="trails"></span><span id="panel-trails-label">Trails</span>
+          </button>
+          <button class="panel-tool" id="panel-foodweb" type="button">
+            <span data-icon="foodweb"></span><span>Food web</span>
+          </button>
+          <button class="panel-tool" id="panel-timeline" type="button">
+            <span data-icon="timeline"></span><span>Timeline</span>
+          </button>
+        </div>
+
+        <div class="panel-scroll">
+          <section class="pop-section">
+            <div class="section-title">
+              <h3>Population</h3>
+              <span id="population-total">0 souls</span>
+            </div>
+            <div class="pop-list" id="pop-list"></div>
+          </section>
+
+          <section class="chart-section">
+            <div class="section-title">
+              <h3>Populations over time</h3>
+              <span id="chart-range">Day 1</span>
+            </div>
+            <div class="chart-tabs" id="chart-tabs" role="group" aria-label="Chart series group"></div>
+            <div class="chart-wrap">
+              <canvas id="history-chart" aria-label="Population history chart"></canvas>
+              <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+            </div>
+            <div class="chart-legend" id="chart-legend"></div>
+          </section>
+
+          <section class="env-section">
+            <div class="section-title">
+              <h3>Environment</h3>
+              <span id="environment-season">Spring</span>
+            </div>
+            <div class="env-grid" id="env-grid"></div>
+            <div class="env-wind" id="env-wind">
+              <span class="wind-dial">
+                <span class="wind-arrow" id="wind-arrow"><span data-icon="arrow"></span></span>
+                <span class="wind-dial-label"><span data-icon="wind"></span></span>
+              </span>
+              <span class="env-wind-copy">
+                <small>Wind</small>
+                <strong id="wind-label">E · 30%</strong>
+                <em id="wind-note">Light breeze</em>
+              </span>
+            </div>
+            <div class="biome-legend" id="biome-legend" aria-label="Island biomes"></div>
+          </section>
+
+          <section class="vitals-section">
+            <div class="section-title">
+              <h3>Life cycles</h3>
+              <span>all time</span>
+            </div>
+            <div class="vital-grid" id="vital-grid"></div>
+          </section>
+
+          <section class="events-section">
+            <div class="section-title">
+              <h3>Field notes</h3>
+              <button class="section-link" id="events-all" type="button">View all</button>
+            </div>
+            <div class="event-list" id="event-list"></div>
+          </section>
+        </div>
+      </aside>
+
+      <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+      <div class="hint-card glass-panel" id="hint-card">
+        <span class="hint-icon" data-icon="sparkle"></span>
+        <div>
+          <strong>Shape a living island</strong>
+          <p>Pick a species, then tap the island. Use the inspect tool to pin a creature's full detail sheet.</p>
+        </div>
+        <button class="icon-btn tiny" id="hint-close" type="button" aria-label="Dismiss tip">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="active-disaster" id="active-disaster" hidden>
+        <span id="active-disaster-icon"></span>
+        <div>
+          <strong id="active-disaster-name">Wildfire</strong>
+          <small id="active-disaster-status">Spreading</small>
+        </div>
+      </div>
+
+      <div class="inspect-card glass-panel" id="inspect-card" hidden>
+        <span class="inspect-icon" id="inspect-icon"></span>
+        <div class="inspect-copy">
+          <strong id="inspect-title">Rabbit</strong>
+          <small id="inspect-meta">Adult · Energy 74%</small>
+          <em id="inspect-extra">Diurnal · Harmless threat · click to pin</em>
+        </div>
+      </div>
+
+      <aside class="inspect-detail glass-panel" id="inspect-detail" aria-labelledby="detail-title" aria-hidden="true" hidden>
+        <div class="detail-head">
+          <span class="detail-icon" id="detail-icon"></span>
+          <div class="detail-head-copy">
+            <span class="eyebrow" id="detail-kind">Animal</span>
+            <h2 id="detail-title">Rabbit</h2>
+            <p id="detail-sub">Adult · Grazing</p>
+          </div>
+          <button class="icon-btn small" id="detail-close-x" type="button" aria-label="Close pinned inspector">
+            <span data-icon="close"></span>
+          </button>
+        </div>
+
+        <div class="detail-meters">
+          <div class="detail-meter" data-meter="energy">
+            <span class="meter-label">Energy</span>
+            <span class="meter-track"><i></i></span>
+            <strong class="meter-value">—</strong>
+          </div>
+          <div class="detail-meter" data-meter="health">
+            <span class="meter-label">Health</span>
+            <span class="meter-track"><i></i></span>
+            <strong class="meter-value">—</strong>
+          </div>
+          <div class="detail-meter" data-meter="injury">
+            <span class="meter-label">Injury</span>
+            <span class="meter-track"><i></i></span>
+            <strong class="meter-value">—</strong>
+          </div>
+          <div class="detail-meter" data-meter="venom">
+            <span class="meter-label">Venom</span>
+            <span class="meter-track"><i></i></span>
+            <strong class="meter-value">—</strong>
+          </div>
+        </div>
+
+        <div class="detail-scroll">
+          <dl class="detail-grid" id="detail-grid"></dl>
+          <section class="detail-section" id="detail-traits-section">
+            <h3>Traits</h3>
+            <div class="chip-row" id="detail-traits"></div>
+          </section>
+          <section class="detail-section" id="detail-memory-section">
+            <h3>Memory <span id="detail-memory-count"></span></h3>
+            <ul class="memory-list" id="detail-memory"></ul>
+          </section>
+        </div>
+
+        <div class="detail-actions">
+          <button class="btn btn-primary" id="detail-follow" type="button">
+            <span data-icon="focus"></span><span>Follow</span>
+          </button>
+          <button class="btn btn-secondary" id="detail-trails" type="button" aria-pressed="false">
+            <span data-icon="trails"></span><span id="detail-trails-label">Trails off</span>
+          </button>
+          <button class="btn btn-secondary" id="detail-close" type="button">Close</button>
+        </div>
+      </aside>
+
+      <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+      <div class="modal-backdrop" id="modal-backdrop" hidden>
+        <div class="modal glass-panel" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
